@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#dceeff">
+<title>SLEEPY LUNAR — DAILY TAROT</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px;min-height:100vh;background:#dceeff;color:#233b63;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+main{width:min(100%,520px);display:flex;flex-direction:column;gap:15px}
+.hero{border-radius:25px;padding:22px 16px;text-align:center;background:#b8dcff;border:3px solid #fff;box-shadow:0 5px 0 #9ac4ed}
+.kicker{font-size:11px;letter-spacing:3px;color:#456d9c;font-weight:800}
+h1{font-size:27px;margin:8px 0;color:#244a7a;letter-spacing:1px}
+.subtitle{font-size:12px;color:#456d9c}
+.panel{background:#f8fcff;border:2px solid #fff;border-radius:22px;padding:15px;box-shadow:0 4px 0 #bfd9f3}
+.instruction{text-align:center;font-size:13px;font-weight:700;color:#52749a}
+button{border:0;border-radius:15px;padding:13px;font-size:14px;font-weight:750;cursor:pointer}
+.primary{background:#6ca9e8;color:white;box-shadow:0 4px 0 #477fb9;width:100%}
+.secondary{background:#fff;color:#4776a7;border:2px solid #b8d8f6;width:100%}
+button:active{transform:translateY(2px);box-shadow:none}
+.card-wrap{display:flex;justify-content:center;padding:5px 0}
+.tarot-card{width:min(62vw,230px);aspect-ratio:2/3;border:3px solid #fff;border-radius:17px;background:linear-gradient(145deg,#8dbde9,#6ca1d8);box-shadow:0 5px 0 #6397ca;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;position:relative;overflow:hidden;text-align:center;padding:14px}
+.tarot-card:before{content:"";position:absolute;inset:9px;border:1px dashed #eaf6ff;border-radius:10px;pointer-events:none}
+.tarot-card .roman{font-size:13px;letter-spacing:3px;font-weight:800;opacity:.9}
+.tarot-card .symbol{font-size:66px;line-height:1.2;margin:18px 0;text-shadow:0 2px 0 #477fb9}
+.tarot-card .card-name{font-family:Georgia,serif;font-size:17px;font-weight:800;letter-spacing:.5px;max-width:100%;overflow-wrap:anywhere}
+.tarot-card .ornament{font-size:15px;margin-top:15px;letter-spacing:6px}
+.result{display:none;flex-direction:column;gap:12px}
+.result-head{text-align:center;font-weight:850;color:#4776a7;font-size:16px}
+.level{align-self:center;border-radius:999px;padding:7px 18px;font-size:12px;font-weight:850}
+.level.good{background:#e1f5e8;color:#28734a;border:1px solid #b8e4c8}
+.level.medium{background:#fff2d9;color:#956b20;border:1px solid #f0dba9}
+.fortune{background:#fff;border:2px solid #d4e8fa;border-radius:16px;padding:15px;color:#315780;font-size:14px;line-height:1.75}
+.fortune-title{font-size:12px;color:#83a6c9;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.note{text-align:center;font-size:10px;color:#7896b6}
+.hidden{display:none!important}
+@media(max-width:360px){h1{font-size:23px}.tarot-card{width:190px}.tarot-card .symbol{font-size:55px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+ <div class="kicker">☾⋆⁺₊ SLEEPY LUNAR ⁺₊°｡</div>
+ <h1>DAILY TAROT</h1>
+ <div class="subtitle">สุ่มไพ่ประจำวัน · เปิดรับพลังงานใหม่ในทุกครั้ง</div>
+</header>
+
+<section class="panel">
+ <div class="instruction" style="margin-bottom:13px">ตั้งจิตอธิษฐาน แล้วกดเปิดไพ่ ♡</div>
+ <button id="draw" class="primary">✦ สุ่มไพ่วันนี้ ✦</button>
+</section>
+
+<div id="instruction" class="instruction">พร้อมแล้วหรือยัง? ไพ่หนึ่งใบกำลังรอคุณอยู่</div>
+
+<section id="result" class="panel result" aria-live="polite">
+ <div class="result-head">YOUR DAILY CARD</div>
+ <div class="card-wrap">
+  <div class="tarot-card">
+   <div id="roman" class="roman">0</div>
+   <div id="symbol" class="symbol">✦</div>
+   <div id="cardName" class="card-name">THE FOOL</div>
+   <div class="ornament">✧ ☾ ✧</div>
+  </div>
+ </div>
+ <div id="level" class="level good">ดวงดี</div>
+ <div class="fortune">
+  <div class="fortune-title">คำทำนายประจำวัน</div>
+  <div id="fortuneText"></div>
+ </div>
+ <div class="note">ผลการสุ่มครั้งนี้เป็นแนวทางเพื่อความบันเทิงและกำลังใจ ♡</div>
+ <button id="save" class="primary">↓ บันทึกภาพผลการสุ่ม</button>
+</section>
+
+<button id="again" class="secondary hidden">สุ่มไพ่อีกครั้ง</button>
+<div class="note">MAJOR ARCANA · 22 CARDS · SLEEPY LUNAR</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cards=[
+ {name:"THE FOOL",roman:"0",symbol:"🪽",good:"วันนี้เหมาะกับการเริ่มต้นสิ่งใหม่ เปิดใจรับประสบการณ์ที่ไม่คุ้นเคย โอกาสดีอาจมาจากการกล้าก้าวออกจากพื้นที่เดิม",medium:"วันนี้ควรค่อย ๆ ก้าวไปทีละขั้น อย่ารีบตัดสินใจเพียงเพราะความตื่นเต้น ตรวจสอบรายละเอียดก่อนเริ่มสิ่งใหม่"},
+ {name:"THE MAGICIAN",roman:"I",symbol:"🪄",good:"คุณมีความสามารถและทรัพยากรพร้อมลงมือทำ สิ่งที่ตั้งใจมีโอกาสเดินหน้าได้ดี ใช้ความมั่นใจและไหวพริบให้เต็มที่",medium:"วันนี้อาจมีหลายเรื่องให้จัดการ ควรจัดลำดับความสำคัญและโฟกัสทีละอย่าง อย่ารับปากเกินกำลัง"},
+ {name:"THE HIGH PRIESTESS",roman:"II",symbol:"🌙",good:"สัญชาตญาณของคุณทำงานได้ดี วันนี้เหมาะกับการฟังเสียงหัวใจและสังเกตสิ่งรอบตัว อาจได้คำตอบจากเรื่องที่ค้างคา",medium:"บางเรื่องยังไม่ชัดเจน อย่าเพิ่งด่วนสรุปหรือเชื่อทุกสิ่งที่ได้ยิน ใช้เวลาไตร่ตรองก่อนตัดสินใจ"},
+ {name:"THE EMPRESS",roman:"III",symbol:"🌷",good:"บรรยากาศวันนี้มีความอบอุ่น ได้รับความเอาใจใส่หรือมีเรื่องน่ายินดี เหมาะกับการดูแลตัวเองและคนที่รัก",medium:"อย่าลืมแบ่งเวลาให้ตัวเอง ระวังการตามใจคนอื่นจนเหนื่อยเกินไป ค่อย ๆ ดูแลสิ่งสำคัญอย่างสมดุล"},
+ {name:"THE EMPEROR",roman:"IV",symbol:"👑",good:"วันนี้มีโอกาสจัดการเรื่องต่าง ๆ ได้อย่างเป็นระบบ ความรับผิดชอบและความหนักแน่นจะช่วยให้คนรอบข้างเชื่อมั่น",medium:"อาจมีภาระหรือกฎเกณฑ์ให้ต้องทำตาม วางแผนให้ดีและยืดหยุ่นเมื่อสถานการณ์เปลี่ยนไป"},
+ {name:"THE HIEROPHANT",roman:"V",symbol:"📖",good:"มีโอกาสได้รับคำแนะนำที่เป็นประโยชน์จากผู้มีประสบการณ์ การเรียนรู้หรือทำตามขั้นตอนที่ถูกต้องจะนำผลดีมาให้",medium:"วันนี้ควรตรวจสอบข้อมูลจากแหล่งที่เชื่อถือได้ อย่าทำตามคนอื่นโดยไม่เข้าใจเหตุผลของสิ่งนั้น"},
+ {name:"THE LOVERS",roman:"VI",symbol:"💗",good:"ความสัมพันธ์มีแนวโน้มสดใส ได้พูดคุยเข้าใจกันมากขึ้น คนโสดอาจพบคนที่คุยแล้วรู้สึกดี",medium:"อาจมีเรื่องให้ต้องเลือกหรือปรับความเข้าใจ เปิดใจฟังกันและอย่าตัดสินใจจากอารมณ์ชั่ววูบ"},
+ {name:"THE CHARIOT",roman:"VII",symbol:"🏇",good:"ความมุ่งมั่นจะพาคุณเข้าใกล้เป้าหมาย มีโอกาสเอาชนะอุปสรรคหรือทำงานที่ค้างไว้ให้สำเร็จ",medium:"วันนี้อาจมีเรื่องเร่งรีบหลายอย่าง ควบคุมจังหวะของตัวเองและอย่าฝืนเดินหน้าโดยไม่วางแผน"},
+ {name:"STRENGTH",roman:"VIII",symbol:"🦁",good:"คุณจะรับมือกับสถานการณ์ต่าง ๆ ได้ด้วยความใจเย็น ความอ่อนโยนและความอดทนจะกลายเป็นจุดแข็ง",medium:"อาจต้องใช้ความอดทนมากกว่าปกติ พักเมื่อเหนื่อยและค่อย ๆ แก้ปัญหาโดยไม่กดดันตัวเอง"},
+ {name:"THE HERMIT",roman:"IX",symbol:"🕯️",good:"การได้ทบทวนตัวเองจะทำให้เห็นแนวทางที่ชัดขึ้น เหมาะกับการวางแผน เรียนรู้ และค้นหาคำตอบที่ต้องการ",medium:"วันนี้อาจอยากอยู่เงียบ ๆ มากกว่าปกติ ระวังเก็บทุกอย่างไว้คนเดียว ลองขอคำปรึกษาจากคนที่ไว้ใจ"},
+ {name:"WHEEL OF FORTUNE",roman:"X",symbol:"☸️",good:"มีโอกาสพบจังหวะใหม่หรือเหตุการณ์ที่ช่วยให้สถานการณ์ดีขึ้น เปิดใจรับความเปลี่ยนแปลงที่เข้ามา",medium:"สถานการณ์อาจเปลี่ยนแปลงได้ ควรเตรียมแผนสำรองและอย่าพึ่งพาโชคเพียงอย่างเดียว"},
+ {name:"JUSTICE",roman:"XI",symbol:"⚖️",good:"ความยุติธรรมและความชัดเจนมีแนวโน้มเกิดขึ้น การตัดสินใจด้วยเหตุผลจะช่วยให้ได้ผลลัพธ์ที่เหมาะสม",medium:"ควรตรวจสอบเอกสาร ข้อตกลง และรายละเอียดให้รอบคอบ รับผิดชอบต่อสิ่งที่เลือกทำ"},
+ {name:"THE HANGED MAN",roman:"XII",symbol:"🙃",good:"การหยุดพักและมองปัญหาจากมุมใหม่อาจทำให้พบทางออกที่ไม่เคยนึกถึง วันนี้ไม่จำเป็นต้องรีบเร่ง",medium:"บางเรื่องอาจล่าช้ากว่าที่หวัง ลองปรับแผนและให้เวลากับสิ่งที่ยังควบคุมไม่ได้"},
+ {name:"DEATH",roman:"XIII",symbol:"🦋",good:"เป็นช่วงเวลาที่เหมาะกับการปล่อยวางสิ่งเก่าและเปิดทางให้การเปลี่ยนแปลงที่ดีขึ้น เริ่มต้นบทใหม่ได้อย่างมั่นใจ",medium:"การเปลี่ยนแปลงอาจทำให้รู้สึกไม่คุ้นเคย อย่าฝืนยึดติดกับสิ่งเดิม ค่อย ๆ ปรับตัวตามจังหวะ"},
+ {name:"TEMPERANCE",roman:"XIV",symbol:"🪽",good:"วันนี้มีโอกาสพบความลงตัว การประสานงานและการพูดคุยอย่างพอดีจะช่วยให้หลายเรื่องราบรื่น",medium:"ควรรักษาสมดุลระหว่างงานกับเวลาส่วนตัว อย่าทำหลายอย่างพร้อมกันจนเสียพลัง"},
+ {name:"THE DEVIL",roman:"XV",symbol:"🔗",good:"วันนี้เป็นโอกาสดีที่จะมองเห็นสิ่งที่ผูกมัดตัวเอง และเริ่มเปลี่ยนนิสัยหรือความคิดที่ไม่เป็นประโยชน์",medium:"ระวังการใช้จ่ายตามใจหรือการยึดติดกับบางสิ่งมากเกินไป ตั้งขอบเขตและทบทวนทางเลือกของตัวเอง"},
+ {name:"THE TOWER",roman:"XVI",symbol:"⚡",good:"การเปลี่ยนแปลงที่เกิดขึ้นอาจช่วยเปิดเผยความจริงและทำให้คุณได้เริ่มจัดระเบียบสิ่งต่าง ๆ ใหม่",medium:"อาจมีเหตุการณ์ไม่คาดคิด ควรใจเย็น ตรวจสอบข้อเท็จจริง และหลีกเลี่ยงการตอบโต้ทันที"},
+ {name:"THE STAR",roman:"XVII",symbol:"⭐",good:"เป็นวันที่มีความหวังและกำลังใจ สิ่งที่เคยกังวลอาจเริ่มเห็นทางออก เหมาะกับการตั้งเป้าหมายที่ดีให้ตัวเอง",medium:"แม้ผลลัพธ์อาจยังไม่มาในทันที แต่การดูแลใจและทำสิ่งเล็ก ๆ อย่างสม่ำเสมอจะช่วยให้เดินหน้าต่อได้"},
+ {name:"THE MOON",roman:"XVIII",symbol:"🌕",good:"จินตนาการและความละเอียดอ่อนช่วยให้คุณเข้าใจความรู้สึกของตัวเองมากขึ้น เหมาะกับการพักใจและสร้างสรรค์สิ่งใหม่",medium:"ข้อมูลบางอย่างอาจยังคลุมเครือ อย่าคิดไปเองหรือกังวลล่วงหน้า รอความชัดเจนก่อนตัดสินใจ"},
+ {name:"THE SUN",roman:"XIX",symbol:"☀️",good:"วันนี้มีพลังบวกและความสดใส มีโอกาสได้รับข่าวดี ความสำเร็จเล็ก ๆ หรือช่วงเวลาดี ๆ กับคนรอบตัว",medium:"แม้วันนี้อาจไม่ได้โดดเด่นเป็นพิเศษ แต่ยังมีเรื่องเล็ก ๆ ให้ชื่นใจ มองเห็นคุณค่าของสิ่งที่เกิดขึ้น"},
+ {name:"JUDGEMENT",roman:"XX",symbol:"🔔",good:"มีโอกาสได้รับข่าวสารหรือมองเห็นคำตอบที่รอคอย เหมาะกับการทบทวนบทเรียนและตัดสินใจเดินหน้าต่อ",medium:"เรื่องเก่าอาจกลับมาให้จัดการอีกครั้ง ใช้ประสบการณ์ที่ผ่านมาเป็นบทเรียนและอย่าตำหนิตัวเองมากเกินไป"},
+ {name:"THE WORLD",roman:"XXI",symbol:"🌍",good:"มีแนวโน้มปิดงานหรือบรรลุเป้าหมายที่ตั้งใจไว้ ได้เห็นความก้าวหน้าและรู้สึกภูมิใจกับสิ่งที่ทำมา",medium:"บางเรื่องยังต้องใช้เวลาเก็บรายละเอียดให้ครบ ตรวจสอบสิ่งที่เหลืออยู่ก่อนเริ่มเป้าหมายถัดไป"}
+];
+
+let current=null;
+function draw(){
+ const card=cards[Math.floor(Math.random()*cards.length)];
+ const good=Math.random()<0.5;
+ current={...card,good,fortune:good?card.good:card.medium,level:good?"ดวงดี":"ดวงกลาง"};
+ $("roman").textContent=card.roman;
+ $("symbol").textContent=card.symbol;
+ $("cardName").textContent=card.name;
+ $("level").textContent=current.level;
+ $("level").className="level "+(good?"good":"medium");
+ $("fortuneText").textContent=current.fortune;
+ $("result").style.display="flex";
+ $("again").classList.remove("hidden");
+ $("instruction").textContent="ไพ่ของคุณเปิดแล้ว ✧ ลองอ่านคำทำนายประจำวันนี้";
+ $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function saveImage(){
+ if(!current)return;
+ const w=900,h=1320;
+ const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+ const c=canvas.getContext("2d");
+ const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#dceeff");bg.addColorStop(1,"#b8dcff");
+ c.fillStyle=bg;c.fillRect(0,0,w,h);
+ c.fillStyle="#f8fcff";c.beginPath();c.roundRect(35,35,w-70,h-70,38);c.fill();
+ c.strokeStyle="#fff";c.lineWidth=12;c.stroke();
+ c.textAlign="center";c.fillStyle="#456d9c";c.font="bold 25px sans-serif";c.fillText("☾ SLEEPY LUNAR ☾",w/2,105);
+ c.fillStyle="#244a7a";c.font="bold 43px sans-serif";c.fillText("YOUR DAILY TAROT",w/2,165);
+ c.fillStyle="#8dbde9";c.beginPath();c.roundRect(285,210,330,495,25);c.fill();
+ c.strokeStyle="#fff";c.lineWidth=8;c.stroke();
+ c.strokeStyle="#eaf6ff";c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.roundRect(305,230,290,455,18);c.stroke();c.setLineDash([]);
+ c.fillStyle="#fff";c.font="bold 25px sans-serif";c.fillText(current.roman,450,280);
+ c.font="125px sans-serif";c.fillText(current.symbol,450,475);
+ c.font="bold 27px Georgia";c.fillText(current.name,450,610,275);
+ c.fillStyle=current.good?"#e1f5e8":"#fff2d9";c.beginPath();c.roundRect(340,740,220,58,28);c.fill();
+ c.fillStyle=current.good?"#28734a":"#956b20";c.font="bold 25px sans-serif";c.fillText(current.level,450,778);
+ c.fillStyle="#315780";c.font="bold 27px sans-serif";c.fillText("คำทำนายประจำวัน",450,865);
+ c.fillStyle="#315780";c.font="24px sans-serif";
+ wrapText(c,current.fortune,450,925,700,43);
+ c.fillStyle="#7896b6";c.font="19px sans-serif";c.fillText("ขอให้วันนี้เป็นวันที่ดีของคุณ ♡",450,1230);
+ function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+  const words=text.split("");let line="",yy=y;
+  for(let n=0;n<words.length;n++){
+   const test=line+words[n];
+   if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,yy);line=words[n];yy+=lineHeight;}
+   else line=test;
+  }
+  if(line)ctx.fillText(line,x,yy);
+ }
+ canvas.toBlob(async blob=>{
+  if(!blob)return;
+  const file=new File([blob],"sleepy-lunar-daily-tarot.png",{type:"image/png"});
+  try{
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:"Sleepy Lunar Daily Tarot"});
+   }else{
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="sleepy-lunar-daily-tarot.png";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+   }
+  }catch(err){
+   if(err.name!=="AbortError"){
+    const url=URL.createObjectURL(blob);
+    const win=window.open(url,"_blank");
+    if(!win){const a=document.createElement("a");a.href=url;a.download="sleepy-lunar-daily-tarot.png";a.click();}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }
+  }
+ },"image/png");
+}
+$("draw").addEventListener("click",draw);
+$("again").addEventListener("click",draw);
+$("save").addEventListener("click",saveImage);
+})();
+</script>
+</body>
+</html>
